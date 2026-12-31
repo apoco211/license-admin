@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="라이선스">
+  <title>라이선스 관리</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1d4ed8;
+      --bg: #f1f5f9; --card: #ffffff;
+      --text: #1e293b; --text-light: #64748b;
+      --success: #16a34a; --danger: #dc2626; --warning: #d97706;
+      --radius: 14px; --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; font-size: 17px;
+      word-break: keep-all;
+    }
+    input, button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; border-radius: var(--radius); font-weight: 600; transition: opacity 0.2s; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    #app { max-width: 720px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    
+    /* Login View */
+    #login-view { padding: 40px 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .login-card { background: var(--card); padding: 30px 20px; border-radius: 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
+    .login-card h1 { margin: 0 0 10px; font-size: 28px; text-align: center; }
+    .login-card p { text-align: center; color: var(--text-light); margin-bottom: 30px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+    .input-row { position: relative; display: flex; }
+    input[type="url"], input[type="password"], input[type="text"], input[type="number"], input[type="date"], textarea {
+      width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .btn-toggle-pw { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #f1f5f9; padding: 8px 12px; font-size: 14px; height: auto; }
+    .check-row { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; font-size: 16px; }
+    .check-row input { width: 22px; height: 22px; }
+    .btn-login { width: 100%; height: 56px; background: var(--primary); color: #fff; font-size: 18px; }
+    .login-error { color: var(--danger); text-align: center; margin-top: 15px; font-weight: 600; min-height: 1.5em; }
+
+    /* Main View */
+    header { 
+      position: sticky; top: 0; background: var(--card); padding: 12px 16px; 
+      display: flex; justify-content: space-between; align-items: center; z-index: 10; border-bottom: 1px solid #e2e8f0;
+      padding-top: calc(12px + env(safe-area-inset-top));
+    }
+    header h2 { margin: 0; font-size: 20px; }
+    .btn-logout { background: #f1f5f9; padding: 6px 12px; font-size: 14px; color: var(--text-light); }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px; }
+    .summary-item { background: var(--card); padding: 12px 4px; border-radius: 14px; text-align: center; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+    .summary-label { font-size: 14px; color: var(--text-light); display: block; margin-bottom: 4px; }
+    .summary-value { font-size: 32px; font-weight: 800; display: block; line-height: 1.2; }
+
+    .controls { padding: 0 16px 16px; }
+    .search-box { margin-bottom: 12px; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip { white-space: nowrap; padding: 9px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; font-size: 15px; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .list-container { padding: 0 16px 100px; flex: 1; }
+    .license-card { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .cust-name { font-size: 20px; font-weight: 800; margin: 0; }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .badge { padding: 3px 9px; border-radius: 6px; font-size: 14px; font-weight: 700; color: #fff; }
+    .bg-active { background: var(--success); } .bg-expired { background: var(--danger); } .bg-suspended { background: var(--warning); }
+    .bg-plan { background: #64748b; } .bg-dday { background: #1e293b; }
+    .bg-app { background: #e2e8f0; color: #475569; }
+
+    .info-row { font-size: 17px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    .info-sub { font-size: 14px; color: var(--text-light); margin-bottom: 10px; }
+    .key-row { 
+      background: #f8fafc; padding: 10px; border-radius: 8px; font-family: monospace; 
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px;
+    }
+    .note-text { font-size: 14px; color: var(--text-light); margin-bottom: 12px; font-style: italic; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-action { flex: 1; min-width: 88px; height: 50px; background: #f1f5f9; font-size: 16px; }
+    .btn-action.primary { background: #eff6ff; color: var(--primary); }
+
+    .btn-fab { 
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 32px); max-width: 688px; height: 58px; background: var(--primary); color: #fff;
+      font-size: 18px; box-shadow: 0 10px 15px -3px rgba(37,99,235,0.4); z-index: 20;
+    }
+
+    /* Modal */
+    #modal-overlay { 
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; 
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-content { 
+      background: #fff; width: 100%; max-width: 720px; border-radius: 24px 24px 0 0; 
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto;
+    }
+    @media (min-width: 720px) {
+      #modal-overlay { align-items: center; padding: 20px; }
+      .modal-content { border-radius: 24px; }
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-header h3 { margin: 0; font-size: 22px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .check-grid { display: grid; grid-template-columns: 1fr; gap: 10px; background: #f8fafc; padding: 15px; border-radius: 12px; }
+    .check-item { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+    .check-item input { width: 20px; height: 20px; }
+    .modal-footer { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-modal { flex: 1; height: 54px; font-size: 16px; }
+    .btn-cancel { background: #f1f5f9; }
+    .btn-confirm { background: var(--primary); color: #fff; }
+
+    .result-box { background: #f8fafc; border: 2px dashed #cbd5e1; padding: 15px; border-radius: 12px; font-family: monospace; font-size: 16px; word-break: break-all; margin-bottom: 15px; }
+    .copy-area { width: 100%; height: 120px; font-size: 14px; margin-bottom: 15px; background: #f1f5f9; border: none; padding: 10px; border-radius: 8px; resize: none; }
+
+    /* Toast */
+    #toast { 
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.85); color: #fff; padding: 12px 24px; border-radius: 30px;
+      font-size: 15px; z-index: 200; transition: opacity 0.3s; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Login View -->
+    <div id="login-view" class="hidden">
+      <div class="login-card">
+        <h1>🔑 라이선스 관리</h1>
+        <p>서버 주소와 관리자 토큰을 입력하세요.</p>
+        <div class="form-group">
+          <label>서버 주소 (/exec URL)</label>
+          <input type="url" id="login-url" placeholder="https://script.google.com/.../exec" inputmode="url" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>관리자 토큰</label>
+          <div class="input-row">
+            <input type="password" id="login-token" placeholder="관리자 비밀번호">
+            <button type="button" class="btn-toggle-pw" id="toggle-pw">보기</button>
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="login-remember" checked>
+          <label for="login-remember">이 기기에 기억</label>
+        </div>
+        <button class="btn-login" id="btn-do-login">로그인</button>
+        <div id="login-error" class="login-error"></div>
+      </div>
+    </div>
+
+    <!-- Main View -->
+    <div id="main-view" class="hidden">
+      <header>
+        <h2>🔑 라이선스 관리</h2>
+        <button class="btn-logout" id="btn-logout">로그아웃</button>
+      </header>
+      
+      <div class="summary-grid">
+        <div class="summary-item"><span class="summary-label">전체</span><span id="sum-all" class="summary-value">0</span></div>
+        <div class="summary-item"><span class="summary-label">사용 중</span><span id="sum-active" class="summary-value" style="color:var(--success)">0</span></div>
+        <div class="summary-item"><span class="summary-label">만료</span><span id="sum-expired" class="summary-value" style="color:var(--danger)">0</span></div>
+        <div class="summary-item"><span class="summary-label">정지</span><span id="sum-suspended" class="summary-value" style="color:var(--warning)">0</span></div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="고객명·메모·키 검색">
+        </div>
+        <div class="chip-row" id="status-chips">
+          <button class="chip active" data-val="all">전체</button>
+          <button class="chip" data-val="active">사용 중</button>
+          <button class="chip" data-val="expired">만료</button>
+          <button class="chip" data-val="suspended">정지</button>
+        </div>
+        <div class="chip-row" id="app-chips" style="margin-top:8px">
+          <button class="chip active" data-val="all">전체 앱</button>
+          <button class="chip" data-val="pc-bridge">PC 브릿지</button>
+          <button class="chip" data-val="geo-check">geo-check</button>
+          <button class="chip" data-val="geo-rebuild">지오 리빌드</button>
+          <button class="chip" data-val="content-studio">콘텐츠 스튜디오</button>
+          <button class="chip" data-val="shorts-bench">쇼츠 벤치</button>
+          <button class="chip" data-val="fandomlink">팬덤링크</button>
+          <button class="chip" data-val="only-all">올인원</button>
+        </div>
+        <div style="text-align:right; margin-top:10px;">
+          <button id="btn-refresh" style="background:none; color:var(--primary); font-size:14px;">⟳ 새로고침</button>
+        </div>
+      </div>
+
+      <div id="license-list" class="list-container">
+        <!-- Cards injected here -->
+      </div>
+
+      <button class="btn-fab" id="btn-open-issue">+ 키 발급</button>
+    </div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-body" class="modal-content">
+      <!-- Dynamic Content -->
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    'use strict';
+    (function() {
+      const APP_NAMES = {
+        'pc-bridge': 'PC 브릿지',
+        'geo-check': 'geo-check',
+        'geo-rebuild': '지오 리빌드',
+        'content-studio': '콘텐츠 스튜디오',
+        'shorts-bench': '쇼츠 벤치',
+        'fandomlink': '팬덤링크'
+      };
+      const PLAN_NAMES = { 'monthly':'월간', 'trial':'체험', 'custom':'맞춤', 'owner':'소유자', 'course_1y':'1년강의' };
+
+      let state = {
+        url: '', token: '',
+        list: [], filtered: [],
+        filterStatus: 'all', filterApp: 'all', searchQuery: '',
+        appsCatalog: [], clockSkew: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]));
+      
+      const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return String(iso || ''); } };
+      const fmtDateTime = (iso) => { try { return new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }); } catch (e) { return String(iso || ''); } };
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(window._toastT);
+        window._toastT = setTimeout(() => t.classList.add('hidden'), 2500);
+      }
+
+      async function callApi(payload) {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 25000);
+        try {
+          const res = await fetch(state.url, {
+            method: 'POST', redirect: 'follow', cache: 'no-store', credentials: 'omit',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ ...payload, admin_secret: state.token }),
+            signal: controller.signal
+          });
+          clearTimeout(tid);
+          const data = await res.json();
+          if (!data.ok) {
+            const errMap = { 'forbidden': '관리자 토큰이 맞지 않아요.', 'customer_label_required': '고객명을 입력해 주세요.', 'bad_apps': '앱 ID는 소문자 영숫자와 . _ - 만 쓸 수 있어요.', 'bad_plan': '플랜을 다시 골라 주세요.', 'not_found': '라이선스를 찾을 수 없어요.', 'busy': '서버가 바빠요. 잠시 후 다시 해 주세요.', 'bad_days': '기간을 다시 확인해 주세요.', 'bad_expires_at': '날짜를 다시 확인해 주세요.', 'expires_at_or_days_required': '기간을 골라 주세요.', 'nothing_to_update': '바뀐 내용이 없어요.', 'server_error': '서버 오류가 났어요. 다시 시도해 주세요.' };
+            throw new Error(errMap[data.error] || data.error || '서버 응답 오류');
+          }
+          return data;
+        } catch (e) {
+          clearTimeout(tid);
+          throw e.name === 'AbortError' ? new Error('서버 응답 시간 초과 (25초)') : e;
+        }
+      }
+
+      async function copyToClipboard(text, btn) {
+        try {
+          await navigator.clipboard.writeText(text);
+          if (btn) {
+            const old = btn.textContent;
+            btn.textContent = '복사됨✓';
+            setTimeout(() => btn.textContent = old, 1200);
+          } else { showToast('복사되었습니다.'); }
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast('복사되었습니다.');
+        }
+      }
+
+      function init() {
+        const savedUrl = localStorage.getItem('la_admin_url') || sessionStorage.getItem('la_admin_url');
+        const savedToken = localStorage.getItem('la_admin_token') || sessionStorage.getItem('la_admin_token');
+        
+        if (savedUrl && savedToken) {
+          state.url = savedUrl; state.token = savedToken;
+          autoLogin();
+        } else {
+          showView('login');
+        }
+      }
+
+      function showView(view) {
+        $('login-view').classList.toggle('hidden', view !== 'login');
+        $('main-view').classList.toggle('hidden', view !== 'main');
+      }
+
+      async function autoLogin() {
+        showView('login');
+        $('btn-do-login').disabled = true;
+        $('btn-do-login').textContent = '확인 중…';
+        try {
+          const data = await callApi({ action: 'ping' });
+          state.appsCatalog = data.apps_catalog || [];
+          showView('main');
+          refreshList();
+        } catch (e) {
+          $('login-error').textContent = e.message.includes('fetch') ? '서버 주소를 확인해 주세요.' : e.message;
+          $('btn-do-login').disabled = false;
+          $('btn-do-login').textContent = '로그인';
+        }
+      }
+
+      $('btn-do-login').onclick = async () => {
+        const url = $('login-url').value.trim();
+        const token = $('login-token').value.trim();
+        const remember = $('login-remember').checked;
+        if (!url || !token) return showToast('정보를 모두 입력하세요.');
+        
+        state.url = url; state.token = token;
+        $('login-error').textContent = '';
+        $('btn-do-login').disabled = true;
+        $('btn-do-login').textContent = '확인 중…';
+        
+        try {
+          await callApi({ action: 'ping' });
+          const storage = remember ? localStorage : sessionStorage;
+          storage.setItem('la_admin_url', url);
+          storage.setItem('la_admin_token', token);
+          showView('main');
+          refreshList();
+        } catch (e) {
+          $('login-error').textContent = e.message;
+        } finally {
+          $('btn-do-login').disabled = false;
+          $('btn-do-login').textContent = '로그인';
+        }
+      };
+
+      ['login-url','login-token'].forEach(id => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-do-login').click(); }));
+      $('toggle-pw').onclick = () => {
+        const it = $('login-token');
+        const isPw = it.type === 'password';
+        it.type = isPw ? 'text' : 'password';
+        $('toggle-pw').textContent = isPw ? '숨기기' : '보기';
+      };
+
+      $('btn-logout').onclick = () => {
+        if (!confirm('로그아웃 할까요?')) return;
+        ['la_admin_url','la_admin_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+        location.reload();
+      };
+
+      async function refreshList() {
+        $('btn-refresh').disabled = true;
+        try {
+          const data = await callApi({ action: 'list' });
+          if (data.now) state.clockSkew = new Date(data.now).getTime() - Date.now();
+          state.list = data.licenses || [];
+          renderList();
+        } catch (e) {
+          showToast('목록 로드 실패: ' + e.message);
+        } finally {
+          $('btn-refresh').disabled = false;
+        }
+      }
+      $('btn-refresh').onclick = refreshList;
+
+      function renderList() {
+        const now = Date.now() + state.clockSkew;
+        const filtered = state.list.filter(item => {
+          if (state.filterStatus !== 'all' && item.effective_status !== state.filterStatus) return false;
+          if (state.filterApp !== 'all') {
+            const isAllInOne = item.apps === 'all' || !item.apps;
+            if (state.filterApp === 'only-all') { if (!isAllInOne) return false; }
+            else { if (!isAllInOne && !item.apps.split(',').includes(state.filterApp)) return false; }
+          }
+          if (state.searchQuery) {
+            const q = state.searchQuery.toLowerCase();
+            const match = (item.customer_label || '').toLowerCase().includes(q) ||
+                          (item.note || '').toLowerCase().includes(q) ||
+                          (item.license_key || '').toLowerCase().includes(q) ||
+                          (item.last_device_name || '').toLowerCase().includes(q);
+            if (!match) return false;
+          }
+          return true;
+        });
+
+        // Summary
+        const counts = { all: state.list.length, active: 0, expired: 0, suspended: 0 };
+        state.list.forEach(it => counts[it.effective_status]++);
+        $('sum-all').textContent = counts.all;
+        $('sum-active').textContent = counts.active;
+        $('sum-expired').textContent = counts.expired;
+        $('sum-suspended').textContent = counts.suspended;
+
+        const container = $('license-list');
+        if (filtered.length === 0) {
+          container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-light)">조건에 맞는 라이선스가 없어요.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'license-card';
+          
+          let ddayStr = '';
+          if (item.plan === 'owner') ddayStr = '무제한';
+          else if (item.effective_status === 'expired') ddayStr = '만료됨';
+          else {
+            const diff = Math.ceil(((item.expires_ms || 0) - now) / 86400000);
+            ddayStr = diff <= 0 ? '오늘 만료' : `D-${diff}`;
+          }
+
+          const statusKo = { active: '사용 중', expired: '만료', suspended: '정지' }[item.effective_status];
+          const statusClass = `bg-${item.effective_status}`;
+          
+          const appBadges = (item.apps === 'all' || !item.apps) 
+            ? '<span class="badge bg-app">전체 올인원</span>'
+            : item.apps.split(',').map(id => `<span class="badge bg-app">${esc(APP_NAMES[id] || id)}</span>`).join('');
+
+          const keyDisp = item.license_key.slice(0, 8) + '…' + item.license_key.slice(-4);
+
+          card.innerHTML = `
+            <div class="card-top">
+              <h3 class="cust-name">${esc(item.customer_label)}</h3>
+              <span class="badge ${statusClass}">${statusKo}</span>
+            </div>
+            <div class="badge-group">
+              <span class="badge bg-plan">${esc(PLAN_NAMES[item.plan] || item.plan)}</span>
+              <span class="badge bg-dday">${ddayStr}</span>
+              ${appBadges}
+            </div>
+            <div class="info-row">기기 ${item.used_devices}/${item.max_devices}</div>
+            <div class="info-sub">
+              만료: ${item.expires_at ? fmtDate(item.expires_at) + ' 까지' : '무제한'}<br>
+              ${item.last_seen_at ? '최근 접속: ' + fmtDateTime(item.last_seen_at) + (item.last_device_name ? ' (' + esc(item.last_device_name) + ')' : '') : '접속 기록 없음'}
+            </div>
+            <div class="key-row">
+              <code>${esc(keyDisp)}</code>
+              <button class="btn-copy-key" style="background:#fff; border:1px solid #cbd5e1; padding:6px 12px; font-size:14px;">복사</button>
+            </div>
+            ${item.note ? `<div class="note-text">${esc(item.note)}</div>` : ''}
+            <div class="action-row">
+              <button class="btn-action primary btn-extend" ${item.plan==='owner'?'disabled':''}>+30일</button>
+              <button class="btn-action btn-toggle-status">${item.status === 'suspended' ? '재개' : '정지'}</button>
+              <button class="btn-action btn-reset">기기 초기화</button>
+              <button class="btn-action btn-edit-apps">허용 앱</button>
+            </div>
+          `;
+
+          card.querySelector('.btn-copy-key').onclick = (e) => copyToClipboard(item.license_key, e.target);
+          card.querySelector('.btn-extend').onclick = async (e) => {
+            if (!confirm('30일을 연장할까요?')) return;
+            await runAction(e.target, { action: 'extend', license_key: item.license_key, days: 30 }, '30일 연장했어요.');
+          };
+          card.querySelector('.btn-toggle-status').onclick = async (e) => {
+            const isSuspended = item.status === 'suspended';
+            if (!isSuspended && !confirm(`${item.customer_label}님 라이선스를 정지할까요?`)) return;
+            await runAction(e.target, { action: isSuspended ? 'activate' : 'suspend', license_key: item.license_key }, isSuspended ? '재개했습니다.' : '정지했습니다.');
+          };
+          card.querySelector('.btn-reset').onclick = async (e) => {
+            if (!confirm('등록된 기기를 모두 지울까요?')) return;
+            await runAction(e.target, { action: 'reset_devices', license_key: item.license_key }, '기기를 초기화했어요.');
+          };
+          card.querySelector('.btn-edit-apps').onclick = () => openEditAppsModal(item);
+
+          container.appendChild(card);
+        });
+      }
+
+      async function runAction(btn, payload, successMsg) {
+        const oldText = btn.textContent;
+        btn.disabled = true; btn.textContent = '...';
+        try {
+          await callApi(payload);
+          showToast(successMsg);
+          await refreshList();
+        } catch (e) {
+          showToast(e.message);
+          btn.disabled = false; btn.textContent = oldText;
+        }
+      }
+
+      // Search & Filters
+      $('search-input').oninput = (e) => { state.searchQuery = e.target.value; renderList(); };
+      $('status-chips').onclick = (e) => {
+        if (e.target.tagName !== 'BUTTON') return;
+        $('status-chips').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        e.target.classList.add('active');
+        state.filterStatus = e.target.dataset.val;
+        renderList();
+      };
+      $('app-chips').onclick = (e) => {
+        if (e.target.tagName !== 'BUTTON') return;
+        $('app-chips').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        e.target.classList.add('active');
+        state.filterApp = e.target.dataset.val;
+        renderList();
+      };
+
+      // Modals
+      function openModal(html) {
+        $('modal-body').innerHTML = html;
+        $('modal-overlay').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal() {
+        $('modal-overlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      $('modal-overlay').onclick = (e) => { if (e.target === $('modal-overlay')) closeModal(); };
+
+      $('btn-open-issue').onclick = () => {
+        const html = `
+          <div class="modal-header"><h3>+ 새 라이선스 발급</h3><button onclick="this.closest('#modal-overlay').classList.add('hidden')" style="background:none; font-size:24px;">&times;</button></div>
+          <div class="form-group"><label>고객명 / 메모 (필수)</label><input type="text" id="iss-cust" placeholder="예: 홍길동"></div>
+          <div class="form-group"><label>추가 메모 (선택)</label><input type="text" id="iss-note" placeholder="예: 2027-01 입금"></div>
+          <div class="form-group"><label>플랜</label>
+            <div class="chip-row" id="iss-plan-chips">
+              <button class="chip active" data-val="monthly">월간</button>
+              <button class="chip" data-val="trial">체험</button>
+              <button class="chip" data-val="custom">맞춤</button>
+              <button class="chip" data-val="owner">소유자</button>
+            </div>
+          </div>
+          <div id="iss-duration-wrap">
+            <div class="form-group"><label>기간</label>
+              <div class="chip-row" id="iss-days-chips">
+                <button class="chip" data-val="7">7일</button>
+                <button class="chip active" data-val="30">30일</button>
+                <button class="chip" data-val="90">90일</button>
+                <button class="chip" data-val="365">365일</button>
+                <button class="chip" data-val="manual">직접</button>
+              </div>
+              <input type="date" id="iss-date" class="hidden" style="margin-top:10px">
+            </div>
+          </div>
+          <div class="form-group"><label>최대 기기 수</label><input type="number" id="iss-max" value="1" min="1" max="20"></div>
+          <div class="form-group"><label>허용 앱</label>
+            <div class="check-grid">
+              <label class="check-item"><input type="checkbox" id="iss-app-all" checked> 전체 올인원</label>
+              ${Object.entries(APP_NAMES).map(([id, name]) => `<label class="check-item"><input type="checkbox" class="iss-app-sub" value="${id}" disabled> ${name}</label>`).join('')}
+              <input type="text" id="iss-app-manual" placeholder="직접 앱 ID (쉼표 구분)" style="margin-top:5px; font-size:14px;">
+            </div>
+          </div>
+          <div id="iss-error" class="login-error"></div>
+          <div class="modal-footer">
+            <button class="btn-modal btn-cancel" onclick="document.getElementById('modal-overlay').classList.add('hidden')">취소</button>
+            <button class="btn-modal btn-confirm" id="btn-do-issue">발급하기</button>
+          </div>
+        `;
+        openModal(html);
+
+        const pChips = $('iss-plan-chips');
+        const dWrap = $('iss-duration-wrap');
+        pChips.onclick = (e) => {
+          if (e.target.tagName !== 'BUTTON') return;
+          pChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          e.target.classList.add('active');
+          dWrap.classList.toggle('hidden', e.target.dataset.val === 'owner');
+        };
+
+        const dChips = $('iss-days-chips');
+        const dInput = $('iss-date');
+        dChips.onclick = (e) => {
+          if (e.target.tagName !== 'BUTTON') return;
+          dChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          e.target.classList.add('active');
+          dInput.classList.toggle('hidden', e.target.dataset.val !== 'manual');
+        };
+
+        const appAll = $('iss-app-all');
+        const appSubs = document.querySelectorAll('.iss-app-sub');
+        appAll.onchange = () => {
+          appSubs.forEach(cb => { cb.disabled = appAll.checked; if(appAll.checked) cb.checked = false; });
+        };
+
+        $('btn-do-issue').onclick = async () => {
+          const btn = $('btn-do-issue');
+          const cust = $('iss-cust').value.trim();
+          if (!cust) return showToast('고객명을 입력하세요.');
+          
+          btn.disabled = true; btn.textContent = '발급 중…';
+          
+          const plan = pChips.querySelector('.active').dataset.val;
+          const payload = { action: 'issue', customer_label: cust, note: $('iss-note').value.trim(), plan, max_devices: parseInt($('iss-max').value) || 1 };
+          
+          if (plan !== 'owner') {
+            const dayVal = dChips.querySelector('.active').dataset.val;
+            if (dayVal === 'manual') {
+              if (!dInput.value) { btn.disabled = false; btn.textContent = '발급하기'; return showToast('날짜를 선택하세요.'); }
+              payload.expires_at = new Date(dInput.value + 'T23:59:59+09:00').toISOString();
+            } else {
+              payload.days = parseInt(dayVal);
+            }
+          }
+
+          if (appAll.checked) {
+            payload.apps = 'all';
+          } else {
+            const selected = Array.from(appSubs).filter(cb => cb.checked).map(cb => cb.value);
+            const manual = $('iss-app-manual').value.trim();
+            if (manual) selected.push(...manual.split(',').map(s => s.trim()));
+            payload.apps = selected.join(',') || 'all';
+          }
+
+          try {
+            const res = await callApi(payload);
+            renderIssueSuccess(res);
+            refreshList();
+          } catch (e) {
+            $('iss-error').textContent = e.message;
+            btn.disabled = false; btn.textContent = '발급하기';
+          }
+        };
+      };
+
+      function renderIssueSuccess(res) {
+        const appStr = res.apps === 'all' ? '전체 올인원' : res.apps.split(',').map(id => APP_NAMES[id] || id).join(', ');
+        const expStr = res.expires_at ? fmtDate(res.expires_at) + ' 까지' : '무제한';
+        const msg = `[빌더스튜디오랩] 라이선스가 발급되었어요.\n\n• 라이선스 키: ${res.license_key}\n• 사용 기간: ${expStr}\n• 허용 앱: ${appStr}\n• 사용 가능 기기: ${res.max_devices}대\n\n앱 로그인 화면에 위 키를 붙여넣으면 바로 사용할 수 있어요.\n기기를 바꾸면 관리자에게 알려 주세요.`;
+
+        $('modal-body').innerHTML = `
+          <div style="text-align:center; padding:10px 0;">
+            <h2 style="font-size:24px; margin-bottom:10px;">✅ 발급 완료!</h2>
+            <p style="font-size:18px; font-weight:700; margin-bottom:20px;">${esc(res.customer_label)}</p>
+            <div class="result-box">${esc(res.license_key)}</div>
+            <textarea class="copy-area" readonly>${esc(msg)}</textarea>
+            <div class="modal-footer" style="flex-direction:column;">
+              <button class="btn-modal btn-confirm" id="btn-copy-all">안내문 복사</button>
+              <button class='btn-modal btn-confirm' id='btn-copy-key' style='margin-top:10px'>🔑 키 복사</button>
+              <button class="btn-modal btn-cancel" onclick="document.getElementById('modal-overlay').classList.add('hidden')">닫고 목록 보기</button>
+            </div>
+          </div>
+        `;
+        $('btn-copy-all').onclick = (e) => copyToClipboard(msg, e.target);
+        $('btn-copy-key').onclick = (e) => copyToClipboard(res.license_key, e.target);
+      }
+
+      function openEditAppsModal(item) {
+        const isAll = item.apps === 'all' || !item.apps;
+        const currentApps = isAll ? [] : item.apps.split(',');
+        
+        const html = `
+          <div class="modal-header"><h3>허용 앱 편집</h3><button onclick="this.closest('#modal-overlay').classList.add('hidden')" style="background:none; font-size:24px;">&times;</button></div>
+          <p style="margin-top:-10px; margin-bottom:20px; color:var(--text-light)">${esc(item.customer_label)}</p>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="edit-app-all" ${isAll?'checked':''}> 전체 올인원</label>
+            ${Object.entries(APP_NAMES).map(([id, name]) => `<label class="check-item"><input type="checkbox" class="edit-app-sub" value="${id}" ${!isAll && currentApps.includes(id)?'checked':''} ${isAll?'disabled':''}> ${name}</label>`).join('')}
+            <input type="text" id="edit-app-manual" placeholder="직접 앱 ID (쉼표 구분)" value="${esc(currentApps.filter(id => !APP_NAMES[id]).join(','))}" style="margin-top:5px; font-size:14px;">
+          </div>
+          <div id="edit-error" class="login-error"></div>
+          <div class="modal-footer">
+            <button class="btn-modal btn-cancel" onclick="document.getElementById('modal-overlay').classList.add('hidden')">취소</button>
+            <button class="btn-modal btn-confirm" id="btn-do-update">저장하기</button>
+          </div>
+        `;
+        openModal(html);
+
+        const appAll = $('edit-app-all');
+        const appSubs = document.querySelectorAll('.edit-app-sub');
+        appAll.onchange = () => {
+          appSubs.forEach(cb => { cb.disabled = appAll.checked; if(appAll.checked) cb.checked = false; });
+        };
+
+        $('btn-do-update').onclick = async () => {
+          const btn = $('btn-do-update');
+          btn.disabled = true; btn.textContent = '저장 중…';
+          
+          let apps = 'all';
+          if (!appAll.checked) {
+            const selected = Array.from(appSubs).filter(cb => cb.checked).map(cb => cb.value);
+            const manual = $('edit-app-manual').value.trim();
+            if (manual) selected.push(...manual.split(',').map(s => s.trim()));
+            apps = selected.join(',') || 'all';
+          }
+
+          try {
+            await callApi({ action: 'update', license_key: item.license_key, apps });
+            showToast('허용 앱을 바꿨어요.');
+            closeModal();
+            refreshList();
+          } catch (e) {
+            $('edit-error').textContent = e.message;
+            btn.disabled = false; btn.textContent = '저장하기';
+          }
+        };
+      }
+
+      init();
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+    })();
+  </script>
+</body>
+</html>
