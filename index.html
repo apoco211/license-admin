@@ -30,7 +30,7 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .hidden { display: none !important; }
 
-    #app { max-width: 720px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    #app { max-width: 720px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; width: 100%; }
     
     /* Login View */
     #login-view { padding: 40px 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
@@ -57,6 +57,8 @@
       padding-top: calc(12px + env(safe-area-inset-top));
     }
     header h2 { margin: 0; font-size: 20px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-issue-header { display: none; }
     .btn-logout { background: #f1f5f9; padding: 6px 12px; font-size: 14px; color: var(--text-light); }
 
     .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px; }
@@ -65,13 +67,18 @@
     .summary-value { font-size: 32px; font-weight: 800; display: block; line-height: 1.2; }
 
     .controls { padding: 0 16px 16px; }
-    .search-box { margin-bottom: 12px; }
+    .toolbar-row { display: flex; flex-direction: column; gap: 8px; }
+    .search-box { margin-bottom: 0; }
     .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip { white-space: nowrap; padding: 9px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; font-size: 15px; }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .refresh-row { text-align: right; }
+    .btn-refresh { background: none; color: var(--primary); font-size: 15px; padding: 8px 10px; }
+    .empty-state { text-align: center; padding: 40px; color: var(--text-light); }
 
-    .list-container { padding: 0 16px 100px; flex: 1; }
+    /* Bottom padding clears the fixed +키 발급 bar on mobile */
+    .list-container { padding: 0 16px calc(124px + env(safe-area-inset-bottom)); flex: 1; }
     .license-card { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
     .cust-name { font-size: 20px; font-weight: 800; margin: 0; }
@@ -131,6 +138,63 @@
       background: rgba(0,0,0,0.85); color: #fff; padding: 12px 24px; border-radius: 30px;
       font-size: 15px; z-index: 200; transition: opacity 0.3s; pointer-events: none;
     }
+
+    /* ── PC wide layout (>= 960px) ──────────────────────────── */
+    @media (min-width: 960px) {
+      #app { max-width: 1200px; }
+      header { padding: 14px 24px; padding-top: calc(14px + env(safe-area-inset-top)); }
+      header h2 { font-size: 24px; }
+      .header-actions { gap: 12px; }
+      .btn-issue-header {
+        display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+        height: 50px; padding: 0 24px; background: var(--primary); color: #fff;
+        font-size: 18px; font-weight: 700; border-radius: 12px;
+        box-shadow: 0 8px 16px -6px rgba(37,99,235,0.5);
+      }
+      .btn-issue-header:hover { background: var(--primary-dark); }
+      .btn-logout { padding: 10px 16px; font-size: 16px; border-radius: 12px; }
+      .btn-fab { display: none; }
+
+      .summary-grid { gap: 16px; padding: 20px 24px 14px; }
+      .summary-item { padding: 16px 8px; border-radius: 16px; }
+      .summary-label { font-size: 16px; }
+      .summary-value { font-size: 40px; }
+
+      .controls { padding: 0 24px 16px; }
+      .toolbar-row { flex-direction: row; align-items: center; gap: 14px; }
+      .toolbar-row-2 { align-items: flex-start; }
+      .search-box { flex: 1 1 auto; min-width: 240px; }
+      .search-box input { height: 54px; font-size: 17px; padding: 14px 16px; }
+      .chip { font-size: 16px; padding: 11px 20px; }
+      #status-chips { flex: 0 0 auto; flex-wrap: wrap; overflow: visible; padding-bottom: 0; row-gap: 10px; }
+      #app-chips { flex: 1 1 auto; flex-wrap: wrap; overflow: visible; padding-bottom: 0; row-gap: 10px; }
+      .refresh-row { flex: 0 0 auto; text-align: right; }
+      .btn-refresh { font-size: 16px; padding: 10px 14px; white-space: nowrap; }
+
+      .list-container {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+        align-items: stretch; align-content: start; padding: 0 24px 56px;
+      }
+      .license-card { margin-bottom: 0; min-width: 0; padding: 20px; display: flex; flex-direction: column; }
+      .license-card .action-row { margin-top: auto; }
+      .cust-name { font-size: 21px; }
+      .btn-action { height: 52px; font-size: 16px; }
+      .empty-state { grid-column: 1 / -1; }
+
+      #modal-overlay { padding: 24px; }
+      .modal-content { padding: 28px 28px calc(28px + env(safe-area-inset-bottom)); }
+      .modal-content .chip-row { flex-wrap: wrap; overflow: visible; }
+      .check-grid { grid-template-columns: 1fr 1fr; }
+      .check-grid .check-item:first-child, .check-grid input { grid-column: 1 / -1; }
+
+      #toast { bottom: 32px; font-size: 16px; }
+    }
+    @media (min-width: 1320px) {
+      .list-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1400px) {
+      #app { max-width: 1320px; }
+    }
   </style>
 </head>
 <body>
@@ -164,7 +228,10 @@
     <div id="main-view" class="hidden">
       <header>
         <h2>🔑 라이선스 관리</h2>
-        <button class="btn-logout" id="btn-logout">로그아웃</button>
+        <div class="header-actions">
+          <button class="btn-issue-header" id="btn-open-issue-header">+ 키 발급</button>
+          <button class="btn-logout" id="btn-logout">로그아웃</button>
+        </div>
       </header>
       
       <div class="summary-grid">
@@ -175,27 +242,31 @@
       </div>
 
       <div class="controls">
-        <div class="search-box">
-          <input type="text" id="search-input" placeholder="고객명·메모·키 검색">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <input type="text" id="search-input" placeholder="고객명·메모·키 검색">
+          </div>
+          <div class="chip-row" id="status-chips">
+            <button class="chip active" data-val="all">전체</button>
+            <button class="chip" data-val="active">사용 중</button>
+            <button class="chip" data-val="expired">만료</button>
+            <button class="chip" data-val="suspended">정지</button>
+          </div>
         </div>
-        <div class="chip-row" id="status-chips">
-          <button class="chip active" data-val="all">전체</button>
-          <button class="chip" data-val="active">사용 중</button>
-          <button class="chip" data-val="expired">만료</button>
-          <button class="chip" data-val="suspended">정지</button>
-        </div>
-        <div class="chip-row" id="app-chips" style="margin-top:8px">
-          <button class="chip active" data-val="all">전체 앱</button>
-          <button class="chip" data-val="pc-bridge">PC 브릿지</button>
-          <button class="chip" data-val="geo-check">geo-check</button>
-          <button class="chip" data-val="geo-rebuild">지오 리빌드</button>
-          <button class="chip" data-val="content-studio">콘텐츠 스튜디오</button>
-          <button class="chip" data-val="shorts-bench">쇼츠 벤치</button>
-          <button class="chip" data-val="fandomlink">팬덤링크</button>
-          <button class="chip" data-val="only-all">올인원</button>
-        </div>
-        <div style="text-align:right; margin-top:10px;">
-          <button id="btn-refresh" style="background:none; color:var(--primary); font-size:14px;">⟳ 새로고침</button>
+        <div class="toolbar-row toolbar-row-2" style="margin-top:8px">
+          <div class="chip-row" id="app-chips">
+            <button class="chip active" data-val="all">전체 앱</button>
+            <button class="chip" data-val="pc-bridge">PC 브릿지</button>
+            <button class="chip" data-val="geo-check">geo-check</button>
+            <button class="chip" data-val="geo-rebuild">지오 리빌드</button>
+            <button class="chip" data-val="content-studio">콘텐츠 스튜디오</button>
+            <button class="chip" data-val="shorts-bench">쇼츠 벤치</button>
+            <button class="chip" data-val="fandomlink">팬덤링크</button>
+            <button class="chip" data-val="only-all">올인원</button>
+          </div>
+          <div class="refresh-row">
+            <button id="btn-refresh" class="btn-refresh">⟳ 새로고침</button>
+          </div>
         </div>
       </div>
 
@@ -407,7 +478,7 @@
 
         const container = $('license-list');
         if (filtered.length === 0) {
-          container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-light)">조건에 맞는 라이선스가 없어요.</div>';
+          container.innerHTML = '<div class="empty-state">조건에 맞는 라이선스가 없어요.</div>';
           return;
         }
 
@@ -523,7 +594,7 @@
       }
       $('modal-overlay').onclick = (e) => { if (e.target === $('modal-overlay')) closeModal(); };
 
-      $('btn-open-issue').onclick = () => {
+      function openIssueModal() {
         const html = `
           <div class="modal-header"><h3>+ 새 라이선스 발급</h3><button onclick="this.closest('#modal-overlay').classList.add('hidden')" style="background:none; font-size:24px;">&times;</button></div>
           <div class="form-group"><label>고객명 / 메모 (필수)</label><input type="text" id="iss-cust" placeholder="예: 홍길동"></div>
@@ -626,7 +697,9 @@
             btn.disabled = false; btn.textContent = '발급하기';
           }
         };
-      };
+      }
+      $('btn-open-issue').onclick = openIssueModal;
+      $('btn-open-issue-header').onclick = openIssueModal;
 
       function renderIssueSuccess(res) {
         const appStr = res.apps === 'all' ? '전체 올인원' : res.apps.split(',').map(id => APP_NAMES[id] || id).join(', ');
