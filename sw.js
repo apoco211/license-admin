@@ -1,4 +1,4 @@
-const CACHE_NAME = 'license-admin-v1';
+const CACHE_NAME = 'license-admin-v2';
 const PRECACHE_ASSETS = [
   './',
   'index.html',
